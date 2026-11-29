@@ -3,46 +3,46 @@ class Irmind < Formula
   homepage "https://github.com/ns2switch/irmind"
   license any_of: ["MIT", "Apache-2.0"]
 
-  # IRMind release: v0.7.4
+  # IRMind release: v0.7.5
 
   on_macos do
     on_arm do
-      url "https://github.com/ns2switch/irmind/releases/download/v0.7.4/irmind-macos-aarch64", using: :nounzip
-      sha256 "22f2def936ae0e88aa5c49bfdb190027fa16c9c83f89610df8384c0ab4a015fa"
+      url "https://github.com/ns2switch/irmind/releases/download/v0.7.5/irmind-macos-aarch64", using: :nounzip
+      sha256 "54c71f612a35eb4c4c398c30061014a33e04b219bef4caead7e33105e0eaa2fd"
 
       resource "irmind-evtx" do
-        url "https://github.com/ns2switch/irmind/releases/download/v0.7.4/irmind-evtx-macos-aarch64", using: :nounzip
-        sha256 "8879ec120aea51f4136c69c23f3e64427b06cf7fd01a13216ae4284d4253f332"
+        url "https://github.com/ns2switch/irmind/releases/download/v0.7.5/irmind-evtx-macos-aarch64", using: :nounzip
+        sha256 "69efc52c5ee08bec6c214c465bd006adc91c764a47b60a92c38342f803504d3b"
       end
     end
     on_intel do
-      url "https://github.com/ns2switch/irmind/releases/download/v0.7.4/irmind-macos-x86_64", using: :nounzip
-      sha256 "946a23be338acd63941f19c5492ce1e467643e953cfe36d7fceaddb678c983f6"
+      url "https://github.com/ns2switch/irmind/releases/download/v0.7.5/irmind-macos-x86_64", using: :nounzip
+      sha256 "49e46b68d2c1e381297fb0256dd6bd84e149047bdb93f135288a1301694d9403"
 
       resource "irmind-evtx" do
-        url "https://github.com/ns2switch/irmind/releases/download/v0.7.4/irmind-evtx-macos-x86_64", using: :nounzip
-        sha256 "ed65d931a155ff3f35e66f9fcc897c49eba83ca85a869387e179a855abc4ad71"
+        url "https://github.com/ns2switch/irmind/releases/download/v0.7.5/irmind-evtx-macos-x86_64", using: :nounzip
+        sha256 "f634e5464d63849f2f0d071c4c55f4bbc0143885e5894a4a0f7d8e0b976ebb6a"
       end
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/ns2switch/irmind/releases/download/v0.7.4/irmind-linux-aarch64", using: :nounzip
-      sha256 "bf4feb18aa4425c59062bd0d62cfe262ac49e9f5ebe09351551651ee07a207d0"
+      url "https://github.com/ns2switch/irmind/releases/download/v0.7.5/irmind-linux-aarch64", using: :nounzip
+      sha256 "42bb15d469dbd6fda1052ef5adeae6b70c505775af94ab0d6c9347aaaa2b02d7"
 
       resource "irmind-evtx" do
-        url "https://github.com/ns2switch/irmind/releases/download/v0.7.4/irmind-evtx-linux-aarch64", using: :nounzip
-        sha256 "046bed067a151701dd6d8b2aa929daee6839a5786f68ba41d45470c6be02ae1d"
+        url "https://github.com/ns2switch/irmind/releases/download/v0.7.5/irmind-evtx-linux-aarch64", using: :nounzip
+        sha256 "c7bf3e7599c8bf131368f4324bb2f27cc4742662c7d289bcf10013b47cb308fa"
       end
     end
     on_intel do
-      url "https://github.com/ns2switch/irmind/releases/download/v0.7.4/irmind-linux-x86_64", using: :nounzip
-      sha256 "b218b8c4ce3e28cfdeb48f1e48354feddc0d7c282ac5207b909d4654a855dd80"
+      url "https://github.com/ns2switch/irmind/releases/download/v0.7.5/irmind-linux-x86_64", using: :nounzip
+      sha256 "5d46484f3d619c9df786f2c984283fc3b7468363d436dd1357aedf21da15e307"
 
       resource "irmind-evtx" do
-        url "https://github.com/ns2switch/irmind/releases/download/v0.7.4/irmind-evtx-linux-x86_64", using: :nounzip
-        sha256 "1afe179d83dbbbcf5d6bcbf3c3399e5cc5e63bc0f75c144656f025b6b8c99c60"
+        url "https://github.com/ns2switch/irmind/releases/download/v0.7.5/irmind-evtx-linux-x86_64", using: :nounzip
+        sha256 "0e329cfe96e866099636c68d5789c8217a6faefb1f8d17064ab9f7db6091aacf"
       end
     end
   end
