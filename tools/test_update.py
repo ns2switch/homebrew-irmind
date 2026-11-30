@@ -3,6 +3,28 @@ from unittest.mock import patch
 from pathlib import Path
 import tempfile
 import update
+import ensure_brew_linux
+
+
+class LinuxBrewTests(unittest.TestCase):
+    def test_linux_homebrew_updates_a_version_without_the_keychain_fix(self):
+        with patch.object(ensure_brew_linux, 'version', side_effect=[(7, 0, 14), (7, 0, 15)]), \
+                patch.object(ensure_brew_linux.subprocess, 'run') as command:
+            self.assertEqual(ensure_brew_linux.ensure_fixed_version(), (7, 0, 15))
+        command.assert_called_once_with(['brew', 'update', '--quiet'], check=True, timeout=240)
+
+    def test_linux_homebrew_keeps_a_fixed_version(self):
+        with patch.object(ensure_brew_linux, 'version', return_value=(7, 1, 0)), \
+                patch.object(ensure_brew_linux.subprocess, 'run') as command:
+            self.assertEqual(ensure_brew_linux.ensure_fixed_version(), (7, 1, 0))
+        command.assert_not_called()
+
+    def test_linux_homebrew_rejects_an_update_that_leaves_an_old_version(self):
+        with patch.object(ensure_brew_linux, 'version', return_value=(7, 0, 14)), \
+                patch.object(ensure_brew_linux.subprocess, 'run'):
+            with self.assertRaisesRegex(ValueError, 'did not reach'):
+                ensure_brew_linux.ensure_fixed_version()
+
 
 class FormulaTests(unittest.TestCase):
     def hashes(self):
