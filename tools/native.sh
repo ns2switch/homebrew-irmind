@@ -10,8 +10,12 @@ for prefix in /opt/homebrew /usr/local /home/linuxbrew/.linuxbrew; do
   if test -x "$prefix/bin/brew"; then export PATH="$prefix/bin:$PATH"; break; fi
 done
 command -v brew
-stage='tap public repository'
+stage='check the Homebrew version'
 trap 'printf "Homebrew smoke test failed at: %s\n" "$stage" >&2' ERR
+if [[ "$(uname -s)" == Linux ]]; then
+  python3 -B tools/ensure_brew_linux.py
+fi
+stage='tap public repository'
 brew tap ns2switch/irmind
 stage='locate tap checkout'
 tap=$(brew --repository ns2switch/irmind)
