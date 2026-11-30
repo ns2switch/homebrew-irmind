@@ -44,6 +44,19 @@ def require_published_stable(tag):
     return stable_tag(json.loads(run(['gh', 'api', f'repos/{REPO}/releases/tags/{tag}'])), tag)
 
 
+def dispatched_tag(tag):
+    base, separator, suffix = tag.partition('-')
+    if separator and re.fullmatch(r'(?:alpha|beta|rc)(?:\.[0-9]+)?', suffix):
+        version(base)
+        return None
+    version(tag)
+    record = json.loads(run(['gh', 'api', f'repos/{REPO}/releases/tags/{tag}']))
+    if (isinstance(record, dict) and record.get('tag_name') == tag
+            and record.get('draft') is False and record.get('prerelease') is True):
+        return None
+    return stable_tag(record, tag)
+
+
 def latest():
     return stable_tag(json.loads(run(['gh', 'api', f'repos/{REPO}/releases/latest'])))
 
@@ -102,7 +115,9 @@ def formula(tag, sums):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--tag')
+    requested = parser.add_mutually_exclusive_group()
+    requested.add_argument('--tag')
+    requested.add_argument('--dispatch-tag')
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--check-source', type=Path,
                         help='Reject a submitted formula unless it matches authenticated release metadata')
@@ -116,7 +131,13 @@ def main():
         if len(found) != 1:
             raise ValueError('Formula must declare one exact version')
         return 'v' + found[0]
-    tag = args.tag or (formula_tag(args.check_source) if args.check_source else latest())
+    if args.dispatch_tag is not None:
+        tag = dispatched_tag(args.dispatch_tag)
+        if tag is None:
+            print('Skipping formula update: the requested release is a prerelease.')
+            return
+    else:
+        tag = args.tag or (formula_tag(args.check_source) if args.check_source else latest())
     if args.minimum_formula and version(tag) < version(formula_tag(args.minimum_formula)):
         raise ValueError('Refusing to downgrade the tap')
     if args.tag:

@@ -70,6 +70,26 @@ class FormulaTests(unittest.TestCase):
                 with self.assertRaises(ValueError): update.main()
             self.assertFalse(output.exists())
 
+    def test_dispatch_skips_prereleases_without_generating_a_recipe(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / 'generated.rb'
+            for tag, record in (
+                ('v0.8.0-beta.1', None),
+                ('v0.8.0', '{"tag_name":"v0.8.0","draft":false,"prerelease":true}'),
+            ):
+                args = ['update.py', '--dispatch-tag', tag, '--output', str(output)]
+                with patch('sys.argv', args), patch.object(update, 'run', return_value=record) as call:
+                    update.main()
+                self.assertEqual(call.call_count, int(record is not None))
+                self.assertFalse(output.exists())
+
+    def test_dispatch_does_not_skip_invalid_or_mismatched_metadata(self):
+        records = ('{}', '{"tag_name":"v0.8.1","draft":false,"prerelease":true}')
+        for record in records:
+            with patch.object(update, 'run', return_value=record):
+                with self.assertRaises(ValueError):
+                    update.dispatched_tag('v0.8.0')
+
     def test_older_dispatch_cannot_downgrade_published_formula(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

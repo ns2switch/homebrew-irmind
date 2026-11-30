@@ -10,8 +10,12 @@ for prefix in /opt/homebrew /usr/local /home/linuxbrew/.linuxbrew; do
   if test -x "$prefix/bin/brew"; then export PATH="$prefix/bin:$PATH"; break; fi
 done
 command -v brew
+stage='tap public repository'
+trap 'printf "Homebrew smoke test failed at: %s\n" "$stage" >&2' ERR
 brew tap ns2switch/irmind
+stage='locate tap checkout'
 tap=$(brew --repository ns2switch/irmind)
+stage='check or stage authenticated formula'
 case "$mode" in
   candidate)
     mkdir -p "$tap/Formula"
@@ -24,15 +28,22 @@ case "$mode" in
 esac
 # Trust only the exact authenticated formula under test on Homebrew versions
 # which require explicit tap trust. Older supported Homebrew needs no grant.
-if brew commands --quiet | awk '$0 == "trust" {found=1} END {exit !found}'; then
+stage='list Homebrew commands'
+brew_commands=$(brew commands --quiet)
+if grep -Fxq trust <<< "$brew_commands"; then
+  stage='trust only the authenticated formula'
   brew trust --formula ns2switch/irmind/irmind
 fi
+stage='audit the formula'
 brew audit --strict ns2switch/irmind/irmind
 trap 'brew uninstall ns2switch/irmind/irmind || true' EXIT
+stage='install the formula'
 brew install --verbose --debug ns2switch/irmind/irmind
+stage='run the formula test'
 brew test ns2switch/irmind/irmind
+stage='verify the binaries and run the demo'
 irmind --version
 python3 tools/check_install.py "$(brew --prefix irmind)/bin" --formula "$candidate"
 python3 tools/demo_pty.py "$(brew --prefix irmind)/bin/irmind"
 brew uninstall ns2switch/irmind/irmind
-trap - EXIT
+trap - EXIT ERR
